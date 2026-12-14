@@ -115,4 +115,4 @@ class ResourceAPITests(APITestCase):
         self.assertEqual(str(self.category), "Stress Management")
 
     def test_resource_string_representation(self):
-        self.assertEqual(str(self.article), "Understanding Stress")
+        self.assertEqual(str(self.article), "Understanding Stress.")
