@@ -29,7 +29,7 @@ class CommunityAPITests(APITestCase):
             name="Private Support",
             description="A private support group.",
             is_private=True,
-            created_by=self.other_user,
+            created_by=self.other_user
         )
         self.group_url = reverse("support-group-list-create")
         self.client.force_authenticate(user=self.user)
@@ -39,7 +39,6 @@ class CommunityAPITests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
         group_ids = [item["id"] for item in response.data["results"]]
-        
         self.assertIn(self.public_group.id, group_ids)
         self.assertNotIn(self.private_group.id, group_ids)
 
@@ -51,7 +50,6 @@ class CommunityAPITests(APITestCase):
         )
         response = self.client.get(self.group_url)
         group_ids = [item["id"] for item in response.data["results"]]
-
         self.assertIn(self.private_group.id, group_ids)
 
     def test_group_creator_becomes_moderator(self):
@@ -184,12 +182,13 @@ class CommunityAPITests(APITestCase):
         GroupMembership.objects.create(
             group=self.public_group,
             user=self.other_user,
-            status=GroupMembership.Status.APPROVED,
+            status=GroupMembership.Status.APPROVED
         )
 
+        self.client.force_authenticate(user=self.other_user)
         url = reverse("group-members", kwargs={"group_id": self.public_group.id})
         response = self.client.get(url)
-
+        
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(len(response.data["results"]), 0)
 
@@ -258,6 +257,7 @@ class CommunityAPITests(APITestCase):
             user=self.other_user,
             status=GroupMembership.Status.PENDING
         )
+        self.client.force_authenticate(user=self.other_user)
 
         url = reverse("group-membership-manage", kwargs={"membership_id": membership.id})
         response = self.client.patch(url, {"status": "APPROVED"})

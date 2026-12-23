@@ -9,7 +9,7 @@ class SupportGroup(models.Model):
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
-        related_name="created_support_groups",
+        related_name="created_support_groups"
     )
     is_active = models.BooleanField(default=True, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -36,28 +36,24 @@ class GroupMembership(models.Model):
     group = models.ForeignKey(
         SupportGroup,
         on_delete=models.CASCADE,
-        related_name="memberships",
+        related_name="memberships"
     )
-
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
-        related_name="group_memberships",
+        related_name="group_memberships"
     )
-
     status = models.CharField(
         max_length=20,
         choices=Status.choices,
         default=Status.PENDING,
-        db_index=True,
+        db_index=True
     )
-
     role = models.CharField(
         max_length=20,
         choices=Role.choices,
-        default=Role.MEMBER,
+        default=Role.MEMBER
     )
-
     joined_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -66,8 +62,8 @@ class GroupMembership(models.Model):
         constraints = [
             models.UniqueConstraint(
                 fields=["group", "user"],
-                name="unique_group_membership",
-            ),
+                name="unique_group_membership"
+            )
         ]
 
     def __str__(self):
@@ -78,12 +74,12 @@ class GroupPost(models.Model):
     group = models.ForeignKey(
         SupportGroup,
         on_delete=models.CASCADE,
-        related_name="posts",
+        related_name="posts"
     )
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
-        related_name="support_group_posts",
+        related_name="support_group_posts"
     )
     content = models.TextField()
     is_hidden = models.BooleanField(default=False, db_index=True)
@@ -102,12 +98,12 @@ class GroupComment(models.Model):
     post = models.ForeignKey(
         GroupPost,
         on_delete=models.CASCADE,
-        related_name="comments",
+        related_name="comments"
     )
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
-        related_name="support_group_comments",
+        related_name="support_group_comments"
     )
     content = models.TextField()
     is_hidden = models.BooleanField(default=False, db_index=True)
@@ -120,4 +116,3 @@ class GroupComment(models.Model):
 
     def __str__(self):
         return f"Comment by {self.author} on post {self.post_id}"
-

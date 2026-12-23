@@ -1,7 +1,6 @@
 from django.contrib import admin
 from .models import SupportGroup, GroupMembership, GroupPost, GroupComment
 
-
 @admin.register(SupportGroup)
 class SupportGroupAdmin(admin.ModelAdmin):
     list_display = [
