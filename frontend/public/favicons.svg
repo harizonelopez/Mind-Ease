@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+    <defs>
+        <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#301b45"/>
+            <stop offset="100%" stop-color="#7040a5"/>
+        </linearGradient>
+
+        <linearGradient id="brain" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ed45b5"/>
+            <stop offset="100%" stop-color="#ff967d"/>
+        </linearGradient>
+    </defs>
+
+    <!-- Background -->
+    <rect width="64" height="64" rx="16" fill="url(#background)"/>
+
+    <!-- Brain shape -->
+    <path
+        d="M31 15
+        C25 11 17 15 17 22
+        C10 24 10 34 16 38
+        C12 46 21 53 29 48
+        C31 52 35 52 37 48
+        C45 53 54 46 50 38
+        C56 31 52 22 46 21
+        C44 14 36 12 33 17
+        Z"
+        fill="url(#brain)"
+        stroke="#ffd6ed"
+        stroke-width="1.2"
+        stroke-linejoin="round"
+    />
+
+    <!-- Brain folds -->
+    <path
+        d="M32 17
+        C29 23 34 27 31 32
+        C28 37 34 41 32 49
+        M19 23 C25 23 27 27 25 31
+        M16 37 C22 34 27 38 27 42
+        M45 22 C39 24 38 28 41 32
+        M50 37 C44 34 39 38 39 42"
+        fill="none"
+        stroke="#fff"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+    />
+
+    <!-- Decorative accents -->
+    <circle cx="17" cy="11" r="3" fill="#ff72a5"/>
+    <circle cx="46" cy="11" r="2.5" fill="#ffad79"/>
+</svg>
