@@ -24,7 +24,10 @@ class ResourceSerializer(serializers.ModelSerializer):
             "resource_type",
             "content",
             "external_url",
+            "audio_file",
+            "video_file",
             "thumbnail",
+            "thumbnail_file",
             "created_at",
             "updated_at",
         ]

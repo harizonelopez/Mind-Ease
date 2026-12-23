@@ -1,4 +1,10 @@
 from django.db import models
+from .validators import (
+    validate_audio_file,
+    validate_video_file,
+    validate_thumbnail_file
+)
+
 
 class ResourceCategory(models.Model):
     name = models.CharField(max_length=100, unique=True)
@@ -34,7 +40,28 @@ class Resource(models.Model):
     )
     content = models.TextField(blank=True)
     external_url = models.URLField(blank=True)
+    
+    audio_file = models.FileField(
+        upload_to="resources/audio/",
+        blank=True,
+        null=True,
+        validators=[validate_audio_file]
+    )
+    video_file = models.FileField(
+        upload_to="resources/videos/",
+        blank=True,
+        null=True,
+        validators=[validate_video_file]
+    )
+
     thumbnail = models.URLField(blank=True)
+    thumbnail_file = models.ImageField(
+        upload_to="resources/thumbnails/",
+        blank=True,
+        null=True,
+        validators=[validate_thumbnail_file]
+    )
+
     is_published = models.BooleanField(default=False, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

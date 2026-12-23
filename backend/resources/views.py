@@ -26,3 +26,14 @@ class ResourceListView(generics.ListAPIView):
             queryset = queryset.filter(resource_type=resource_type.upper())
 
         return queryset
+
+
+class ResourceDetailView(generics.RetrieveAPIView):
+    serializer_class = ResourceSerializer
+    permission_classes = [IsAuthenticated]
+    
+    def get_queryset(self):
+        return Resource.objects.filter(
+            is_published=True
+        ).select_related("category")
+

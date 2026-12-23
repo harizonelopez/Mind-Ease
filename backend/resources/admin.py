@@ -18,6 +18,9 @@ class ResourceAdmin(admin.ModelAdmin):
         "title",
         "category",
         "resource_type",
+        "audio_file",
+        "video_file",
+        "thumbnail_file",
         "is_published",
         "created_at"
     ]
