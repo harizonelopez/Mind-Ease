@@ -15,7 +15,7 @@ env/
 
 # Django
 db.sqlite3
-/media/
+backend/media/
 /staticfiles/
 
 # Frontend
