@@ -17,9 +17,22 @@ from .serializers import (
     TherapistApplicationSerializer
 )
 from .views import TherapistApplicationStatusView
+from types import SimpleNamespace
+from unittest.mock import patch
+from email_validator import EmailNotValidError
 
 
 class RegistrationTests(APITestCase):
+    def setUp(self):
+        self.email_validator_patcher = patch(
+            "accounts.serializers.validate_email"
+        )
+        self.mock_validate_email = self.email_validator_patcher.start()
+        self.addCleanup(self.email_validator_patcher.stop)
+        self.mock_validate_email.side_effect = lambda email, **kwargs: (
+            SimpleNamespace(normalized=email)
+        )
+
     def test_user_can_register(self):
         response = self.client.post(
             reverse("register"),
@@ -29,12 +42,11 @@ class RegistrationTests(APITestCase):
                 "last_name": "User",
                 "phone_number": "0712345678",
                 "password": "StrongTestPass!2026",
-                "password_confirm": "StrongTestPass!2026",
+                "password_confirm": "StrongTestPass!2026"
             },
             format="json",
         )
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-
         user = User.objects.get(email="newuser@example.com")
 
         self.assertEqual(user.role, User.Role.USER)
@@ -43,9 +55,8 @@ class RegistrationTests(APITestCase):
     def test_registration_rejects_duplicate_email(self):
         User.objects.create_user(
             email="existing@example.com",
-            password="StrongTestPass!2026",
+            password="StrongTestPass!2026"
         )
-
         response = self.client.post(
             reverse("register"),
             {
@@ -53,9 +64,9 @@ class RegistrationTests(APITestCase):
                 "first_name": "Existing",
                 "last_name": "User",
                 "password": "StrongTestPass!2026",
-                "password_confirm": "StrongTestPass!2026",
+                "password_confirm": "StrongTestPass!2026"
             },
-            format="json",
+            format="json"
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
@@ -67,9 +78,9 @@ class RegistrationTests(APITestCase):
                 "first_name": "Test",
                 "last_name": "User",
                 "password": "StrongTestPass!2026",
-                "password_confirm": "DifferentPass!2026",
+                "password_confirm": "DifferentPass!2026"
             },
-            format="json",
+            format="json"
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
@@ -82,9 +93,127 @@ class RegistrationTests(APITestCase):
                 "last_name": "User",
                 "phone_number": "12345",
                 "password": "StrongTestPass!2026",
+                "password_confirm": "StrongTestPass!2026"
+            },
+            format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_registration_rejects_phone_number_not_starting_with_07_or_01(self):
+        response = self.client.post(
+            reverse("register"),
+            {
+                "email": "invalidprefix@example.com",
+                "first_name": "Test",
+                "last_name": "User",
+                "phone_number": "0612345678",
+                "password": "StrongTestPass!2026",
+                "password_confirm": "StrongTestPass!2026"
+            },
+            format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_registration_rejects_duplicate_phone_number(self):
+        User.objects.create_user(
+            email="existing@example.com",
+            password="StrongTestPass!2026",
+            phone_number="0712345678"
+        )
+
+        response = self.client.post(
+            reverse("register"),
+            {
+                "email": "another@example.com",
+                "first_name": "Another",
+                "last_name": "User",
+                "phone_number": "0712345678",
+                "password": "StrongTestPass!2026",
                 "password_confirm": "StrongTestPass!2026",
             },
             format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_registration_accepts_phone_number_starting_with_01(self):
+        response = self.client.post(
+            reverse("register"),
+            {
+                "email": "prefix01@gmail.com",
+                "first_name": "Test",
+                "last_name": "User",
+                "phone_number": "0112345678",
+                "password": "StrongTestPass!2026",
+                "password_confirm": "StrongTestPass!2026"
+            },
+            format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
+    def test_registration_rejects_common_email_domain_typo(self):
+        response = self.client.post(
+            reverse("register"),
+            {
+                "email": "newuser@gmial.com",
+                "first_name": "New",
+                "last_name": "User",
+                "phone_number": "0712345678",
+                "password": "StrongTestPass!2026",
+                "password_confirm": "StrongTestPass!2026"
+            },
+            format="json"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("Did you mean gmail.com?", str(response.data))
+
+    def test_registration_rejects_malformed_email(self):
+        response = self.client.post(
+            reverse("register"),
+            {
+                "email": "invalid-email",
+                "first_name": "Test",
+                "last_name": "User",
+                "phone_number": "0712345678",
+                "password": "StrongTestPass!2026",
+                "password_confirm": "StrongTestPass!2026"
+            },
+            format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_registration_rejects_invalid_email_domain(self):
+        self.mock_validate_email.side_effect = EmailNotValidError("The domain does not accept email.")
+        response = self.client.post(
+            reverse("register"),
+            {
+                "email": "newuser@invalid-domain.com",
+                "first_name": "Test",
+                "last_name": "User",
+                "phone_number": "0712345678",
+                "password": "StrongTestPass!2026",
+                "password_confirm": "StrongTestPass!2026"
+            },
+            format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_registration_rejects_duplicate_email_with_different_case(self):
+        User.objects.create_user(
+            email="existing@gmail.com",
+            password="StrongTestPass!2026"
+        )
+        response = self.client.post(
+            reverse("register"),
+            {
+                "email": "EXISTING@gmail.com",
+                "first_name": "Another",
+                "last_name": "User",
+                "phone_number": "0712345678",
+                "password": "StrongTestPass!2026",
+                "password_confirm": "StrongTestPass!2026"
+            },
+            format="json"
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
@@ -109,6 +238,55 @@ class LoginTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertIn("access", response.data)
         self.assertIn("refresh", response.data)
+
+
+class PasswordResetTests(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            email="resetuser@gmail.com",
+            password="OldStrongPass!2026",
+            first_name="Reset",
+            last_name="User"
+        )
+
+    def test_user_can_reset_password(self):
+        response = self.client.post(
+            reverse("password-reset"),
+            {
+                "email": "resetuser@gmail.com",
+                "new_password": "NewStrongPass!2026",
+                "password_confirm": "NewStrongPass!2026"
+            },
+            format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("NewStrongPass!2026"))
+
+    def test_password_reset_rejects_unknown_email(self):
+        response = self.client.post(
+            reverse("password-reset"),
+            {
+                "email": "unknown@gmail.com",
+                "new_password": "NewStrongPass!2026",
+                "password_confirm": "NewStrongPass!2026"
+            },
+            format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_password_reset_rejects_mismatched_passwords(self):
+        response = self.client.post(
+            reverse("password-reset"),
+            {
+                "email": "resetuser@gmail.com",
+                "new_password": "NewStrongPass!2026",
+                "password_confirm": "DifferentPass!2026"
+            },
+            format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
 
 class ProfileTests(APITestCase):
@@ -579,9 +757,14 @@ class AccountSerializerSuccessTests(APITestCase):
             last_name="User"
         )
 
-    def test_register_serializer_normalizes_valid_email(self):
+    @patch("accounts.serializers.validate_email")
+    def test_register_serializer_normalizes_valid_email(self, mock_validate_email):
+        mock_validate_email.return_value = SimpleNamespace(
+            normalized="newuser@example.com"
+        )
         serializer = RegisterSerializer()
         result = serializer.validate_email("  NEWUSER@EXAMPLE.COM  ")
+
         self.assertEqual(result, "newuser@example.com")
 
     def test_logout_serializer_accepts_valid_refresh_token(self):
@@ -680,3 +863,85 @@ class TherapistApplicationStatusViewTests(APITestCase):
             "is_verified": profile.is_verified,
             "is_accepting_appointments": profile.is_accepting_appointments
         })
+
+
+class PasswordChangeTests(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            email="passwordchange@gmail.com",
+            password="OldStrongPass!2026",
+            first_name="Password",
+            last_name="Change"
+        )
+        self.client.force_authenticate(user=self.user)
+
+    def test_user_can_change_password(self):
+        response = self.client.post(
+            reverse("change-password"),
+            {
+                "current_password": "OldStrongPass!2026",
+                "new_password": "NewStrongPass!2026",
+                "password_confirm": "NewStrongPass!2026"
+            },
+            format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+        self.user.refresh_from_db()
+        self.assertTrue(
+            self.user.check_password("NewStrongPass!2026")
+        )
+
+    def test_password_change_rejects_incorrect_current_password(self):
+        response = self.client.post(
+            reverse("change-password"),
+            {
+                "current_password": "WrongPassword!2026",
+                "new_password": "NewStrongPass!2026",
+                "password_confirm": "NewStrongPass!2026"
+            },
+            format="json"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("current_password", response.data)
+
+    def test_password_change_rejects_mismatched_passwords(self):
+        response = self.client.post(
+            reverse("change-password"),
+            {
+                "current_password": "OldStrongPass!2026",
+                "new_password": "NewStrongPass!2026",
+                "password_confirm": "DifferentPass!2026"
+            },
+            format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("password_confirm", response.data)
+
+    def test_password_change_rejects_reusing_current_password(self):
+        response = self.client.post(
+            reverse("change-password"),
+            {
+                "current_password": "OldStrongPass!2026",
+                "new_password": "OldStrongPass!2026",
+                "password_confirm": "OldStrongPass!2026"
+            },
+            format="json"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("new_password", response.data)
+
+    def test_password_change_rejects_weak_password(self):
+        response = self.client.post(
+            reverse("change-password"),
+            {
+                "current_password": "OldStrongPass!2026",
+                "new_password": "123",
+                "password_confirm": "123"
+            },
+            format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("new_password", response.data)

@@ -73,6 +73,13 @@ class User(AbstractUser):
     bio = models.TextField(
         blank=True
     )
+    location = models.CharField(
+        max_length=150,
+        blank=True
+    )
+    interests = models.TextField(
+        blank=True
+    )
     date_of_birth = models.DateField(
         blank=True,
         null=True
@@ -86,16 +93,20 @@ class User(AbstractUser):
     )
 
     USERNAME_FIELD = "email"
-    REQUIRED_FIELDS = [
-        "first_name",
-        "last_name"
-    ]
+    REQUIRED_FIELDS = ["first_name", "last_name"]
 
     objects = UserManager()
 
     class Meta:
         db_table = "users"
         ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["phone_number"],
+                condition=~models.Q(phone_number=""),
+                name="unique_nonempty_user_phone"
+            )
+        ]
 
     def __str__(self):
         return self.email
