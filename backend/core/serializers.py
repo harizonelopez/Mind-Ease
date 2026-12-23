@@ -32,10 +32,8 @@ class AppointmentSerializer(serializers.ModelSerializer):
 
     def validate_therapist(self, therapist):
         if (
-            therapist.application_status
-            != TherapistProfile.ApplicationStatus.APPROVED
-            or not therapist.is_verified
-            or not therapist.is_accepting_appointments
+            therapist.application_status != TherapistProfile.ApplicationStatus.APPROVED
+            or not therapist.is_verified or not therapist.is_accepting_appointments
         ):
             raise serializers.ValidationError("The therapist isn't currently accepting appointments.")
 
@@ -43,39 +41,32 @@ class AppointmentSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
         start_at = attrs.get(
-            "start_at",
-            getattr(self.instance, "start_at", None),
+            "start_at", getattr(self.instance, "start_at", None)
         )
         end_at = attrs.get(
-            "end_at",
-            getattr(self.instance, "end_at", None),
+            "end_at", getattr(self.instance, "end_at", None)
         )
         therapist = attrs.get(
-            "therapist",
-            getattr(self.instance, "therapist", None),
+            "therapist", getattr(self.instance, "therapist", None)
         )
 
         if start_at and start_at <= timezone.now():
-            raise serializers.ValidationError({
-                "start_at": "Appointment must be scheduled for a future time."
-            })
+            raise serializers.ValidationError({"start_at": "Appointment must be scheduled for a future time."})
 
         if start_at and end_at and end_at <= start_at:
-            raise serializers.ValidationError({
-                "end_at": "End time must be after start time."
-            })
+            raise serializers.ValidationError({"end_at": "End time must be after start time."})
 
         if not self.instance and start_at and end_at and therapist:
             request = self.context["request"]
             overlapping_statuses = [
                 Appointment.Status.PENDING,
-                Appointment.Status.CONFIRMED,
+                Appointment.Status.CONFIRMED
             ]
 
             overlapping = Appointment.objects.filter(
                 start_at__lt=end_at,
                 end_at__gt=start_at,
-                status__in=overlapping_statuses,
+                status__in=overlapping_statuses
             )
 
             if overlapping.filter(therapist=therapist).exists():

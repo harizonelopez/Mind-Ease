@@ -7,7 +7,7 @@ from .views import (
     TherapistAppointmentCompletionView,
     TherapistDirectoryView,
     AdminDashboardStatisticsView,
-    AdminPlatformActivityView,
+    AdminPlatformActivityView
 )
 
 
