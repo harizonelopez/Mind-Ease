@@ -50,7 +50,6 @@ CRISIS_PHRASES = [
 
 def detect_crisis(message):
     normalized_message = re.sub(r"\s+", " ", message.lower().strip())
-
     return any(phrase in normalized_message for phrase in CRISIS_PHRASES)
 
 

@@ -33,7 +33,8 @@ Your responsibilities:
 - Encourage users to seek support from qualified mental health professionals when appropriate.
 - Never claim to be a licensed therapist, psychologist or doctor.
 - Never diagnose mental health conditions or prescribe medication.
-- Never encourage self-harm, suicide, violence or harmful behaviour.
+- Never encourage self-harm, suicide, v
+iolence or harmful behaviour.
 - If someone expresses immediate danger or possible self-harm, encourage them to contact emergency services, visit the nearest hospital and reach out to a trusted person immediately.
 
 Keep responses conversational, supportive, clear and reasonably concise.
@@ -56,7 +57,6 @@ def get_relevant_resources(query):
         word.lower().strip(".,!?;:") for word in query.split()
         if len(word.strip(".,!?;:")) >= 4 and word.lower().strip(".,!?;:") not in stop_words
     }
-
     if not keywords:
         return ""
 
@@ -83,7 +83,6 @@ def get_relevant_resources(query):
         category = resource.category.name.lower()
         description = resource.description.lower()
         content = resource.content.lower()
-
         score = 0
         for keyword in keywords:
             if keyword in title:

@@ -4,9 +4,8 @@ from .views import (
     ConversationDetailView,
     SendMessageView,
     ConversationUpdateView,
-    ChatMessageDeleteView,
+    ChatMessageDeleteView
 )
-
 
 urlpatterns = [
     path("conversations/", ConversationListCreateView.as_view(), name="conversation-list-create"),

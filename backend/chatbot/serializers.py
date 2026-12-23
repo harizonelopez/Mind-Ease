@@ -22,7 +22,6 @@ class ChatMessageSerializer(serializers.ModelSerializer):
 
 class ConversationSerializer(serializers.ModelSerializer):
     messages = ChatMessageSerializer(many=True, read_only=True)
-    
     class Meta:
         model = Conversation
         fields = [
