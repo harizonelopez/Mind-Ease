@@ -23,9 +23,17 @@ class SupportGroupListCreateView(generics.ListCreateAPIView):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
+        user = self.request.user
+
         return SupportGroup.objects.filter(
-            is_active=True,
-            is_private=False
+            is_active=True
+        ).filter(
+            Q(is_private=False) |
+            Q(
+                is_private=True,
+                memberships__user=user,
+                memberships__status=GroupMembership.Status.APPROVED
+            )
         ).distinct()
 
     def perform_create(self, serializer):
